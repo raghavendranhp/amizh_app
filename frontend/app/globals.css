@@ -1,0 +1,28 @@
+@import "tailwindcss";
+:root{--canvas:#f7fafa;--surface:#fff;--ink:#102a2a;--muted:#486260;--brand:#08665f;--strong:#064c47;--soft:#e5f4f1;--line:#ccdcd9;--control:#657c79;--focus:#075c9a}
+body{background:var(--canvas);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+[lang=ta]{font-family:"Noto Sans Tamil","Nirmala UI",sans-serif;line-height:1.7}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{max-width:1152px;margin:auto;padding:16px 32px}
+.app-header{background:white;border-bottom:1px solid var(--line)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:700;color:var(--strong)}
+.motto{font-size:13px;color:var(--muted)}
+h1{font-size:32px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+h2{font-size:20px;font-weight:650}
+.lead,.muted{color:var(--muted)}
+.card{border:1px solid var(--line);background:white;border-radius:12px;padding:24px;min-width:0}
+.auth-card{max-width:480px;margin:32px auto}
+.stack{display:grid;gap:16px}
+.field{display:grid;gap:6px}
+.field input{border:1px solid var(--control);min-height:44px;border-radius:8px;padding:8px 12px;width:100%}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a,.text-link{color:var(--strong);min-height:44px;display:inline-flex;align-items:center;text-decoration:underline}
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;margin-top:16px}
+.side{align-self:start;padding:16px}.side a{display:flex}
+.badge{background:var(--soft);color:var(--strong);padding:4px 8px;border-radius:8px;display:inline-block;overflow-wrap:anywhere}
+.notice{padding:12px;border-radius:8px;background:var(--soft);overflow-wrap:anywhere}
+.notice.error{background:#fee2e2;color:#991b1b}
+.table-wrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+@media(max-width:900px){.wrap{padding-inline:24px}}
+@media(max-width:650px){.wrap{padding-inline:16px}.layout{grid-template-columns:1fr;gap:16px}.side{display:flex;flex-wrap:wrap;gap:12px}.card{padding:16px}.auth-card{margin-top:16px}h1{font-size:24px}}

@@ -1,0 +1,11 @@
+# Payment and enrollment flow
+
+1. Authenticate the student, verify a purchasable product and freeze price, currency and user in a local order. The backend creates the provider order. Protect retries with a local idempotency claim, stable receipt reference and reconciliation of uncertain provider responses before a new order is opened.
+2. Return only checkout-safe values. A client completion event triggers status polling. Enrollment waits for verified backend evidence of capture.
+3. Authenticate the raw webhook body and signature before accepting an event. Insert it into a durable inbox with unique provider/account/environment/event ID. Acknowledge after durable acceptance. Use replay-safe state transitions because events can arrive repeatedly and out of order. [Razorpay webhook verification](https://razorpay.com/docs/webhooks/validate-test/)
+4. Match the provider order and payment, capture status, expected INR amount and currency. Link payment records to the order. In one transaction record the authoritative transition, idempotent entitlement fulfilment and audit. Hold exceptions for reconciliation. Retain distinct captured payment IDs even when only one can fulfil an order.
+5. Reconcile pending and mismatched orders against provider records using backend credentials and bounded retries. Keep pending, failed, succeeded and refunded states. Late authorization or failure events cannot undo a verified capture. Record provider refund IDs and amounts independently.
+
+V1 policy: a verified full refund revokes only that payment's grant. Separate staff or purchase grants still count. Staff grants and verified captured payments use the same enrollment structure and entitlement checks for new attempts and materials. A valid grant must be active and within its half-open validity interval. Partial refunds are tracked and routed to admin review while access remains active. Active attempts follow the [exam continuation policy](06-test-engine-rules.md). Avoid charging again from a pending screen until the earlier payment is resolved or safely eligible for retry. Store no card data.
+
+Sprint 08 proves signed event handling, concurrent duplicate delivery, out-of-order events, amount mismatch, refunds and sandbox checkout. Sprint 09 rehearses monitoring, reconciliation and recovery before live activation.

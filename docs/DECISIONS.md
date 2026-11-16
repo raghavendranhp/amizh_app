@@ -1,0 +1,33 @@
+# Architectural decision log
+
+Decisions marked **SPECIFIED** are explicit in the master product specification. **PROPOSED** decisions remain open. **ACCEPTED** decisions are approved for V1. When a decision changes, record the replacement and link its CHANGES entry.
+
+| Decision | Context | Decision and reason | Alternatives | Consequences | Status |
+| --- | --- | --- | --- | --- | --- |
+| ADR-001 Modular monolith | One maintainer and modest initial scale | Deploy one FastAPI business service with bounded modules, transport routers, services and repositories where needed | Microservices, heavily coupled single package | Simple operations and transactional workflows; optional import worker reuses the same backend codebase | SPECIFIED |
+| ADR-002 PostgreSQL | Attempts, enrollments and payments require transactional consistency | PostgreSQL with Alembic, relational keys and constraints; Supabase is the preferred managed host | Document database, self-managed PostgreSQL | Migration review and managed-connection sizing are mandatory | SPECIFIED |
+| ADR-003 Shared Question Bank | Future course assessments need existing exam capabilities | Keep one bank and reusable assessment engine; model future course content independently of commercial test series | Duplicate question stores, coupling course and series | Future assessments can reference revisions. Course activation remains outside V1 | SPECIFIED |
+| ADR-004 Exam clock and revisions | Exam retries and content edits can alter outcomes | Server-authoritative expiry with persistent ordering, frozen test/question revisions and idempotent terminal state | Client-authoritative clock, mutable published content | See accepted ADR-013 for the deadline and continuation rules; test races on PostgreSQL | ACCEPTED |
+| ADR-005 Question-level analytics | Staff and students need topic-level feedback | Store individual answer outcomes and derive initial metrics in SQL with a minimum sample count | Score-only records, AI-based skill inference, precomputed warehouse | Document denominators and release rules; add background aggregation if query evidence warrants it | SPECIFIED |
+| ADR-006 Auth provider | The spec offers managed auth or app-managed JWT | Prefer Supabase Auth for credentials and recovery. FastAPI validates provider tokens and enforces local roles, scope and active state | App-managed JWT and credentials | Web transport is governed by ADR-012 and provisioning by the API contract. Role decisions stay within the application | ACCEPTED |
+| ADR-007 Products and payments | Attempts and materials require entitlements that can come from staff or payments | Build a shared entitlement boundary early. Use verified Razorpay webhooks and transactional reconciliation to grant purchases | Frontend success, test-series-specific purchase flags | Validate amount and currency; deduplicate provider events; define refund and active-attempt policy before checkout | ACCEPTED · CHG-001 |
+| ADR-008 Private storage and import jobs | Teacher files vary in format, size and processing time | R2 private objects plus durable PostgreSQL-backed import jobs with bounded retries and provenance. Route native text first, OCR/vision as needed | Inline processing, dedicated broker from day one, OCR every file | Worker isolation, file limits, fixture benchmarks and mandatory teacher review; Redis can be added if warranted | PROPOSED |
+| ADR-009 AI abstraction | Gemini may change and outputs can be incomplete or inaccurate | Put Gemini behind a typed LLMService and validate candidate output before any human approval | Direct SDK use in routes, fully automatic publication | Track latency, usage and request IDs. Enforce timeouts, bounded retries and draft-only output | SPECIFIED |
+| ADR-010 Release order | A useful manual test series can ship before AI authoring | Validate a controlled pilot, then a paid MVP, then complete broader V1 | Implement imports before exam delivery, deploy only at the end | Earlier exam and payment feedback. Teacher import tooling lands after MVP | ACCEPTED · CHG-001 |
+| ADR-011 PWA caching | Installable UI and transient connectivity need safe handling | Cache public shell assets only as appropriate. Keep authenticated data, exam answers, result keys and checkout network-bound; retry permitted autosaves | Full offline exam mode, browser storage of privileged exam payloads | Offline feedback and refresh recovery rely on server-acknowledged state and a defined retry policy | PROPOSED |
+
+## Sprint 00 review items
+
+Resolve staff permission scopes and publication rights, auth transport and bootstrap, availability and expiry rules, what happens to an active attempt after revocation, scoring and rounding, result embargo and ranking criteria, enrollment validity and refund policy, retention and privacy, parser licensing, and operational load targets. Record outcomes with the affected contract and sprint.
+
+## Sprint 00 design selections
+
+| Decision | Context | Decision and reason | Alternatives | Consequences | Status |
+| --- | --- | --- | --- | --- | --- |
+| ADR-012 Web session boundary | Vercel and Render host different services and future native clients need REST | Use a same-origin Next.js server boundary and pass the provider access token to FastAPI for independent verification | Browser-only token storage, direct cross-origin browser calls | Sprint 01 verifies secure cookie transport, CSRF and provider logout. Future native apps use the same API. See CHG-002. | ACCEPTED |
+| ADR-013 Attempt continuation and scoring | Eligibility can change during a test and late autosaves may arrive | Preserve an existing deadline through ordinary enrollment changes; invalidate explicitly for security. Score on the server using exact decimals and versioned content | Stop on any enrollment change, trust client clock, clamp scores to zero | Sprints 04, 06 and 07 test boundary and release behavior. Sprint 08 revokes only the refunded grant. | ACCEPTED |
+| ADR-014 Staff scope | Teacher access to student and authoring data must be bounded | Scope teachers to authored or assigned resources and reserve publication, unpublication and result release for super admins | Broad teacher access, self-publication | Sprints 03, 04, 11 and 13 test assignment and ownership; review collaboration needs before widening permissions. | ACCEPTED |
+
+## Closure traceability
+
+ADR-013 and ADR-014 are implemented in the design contracts through [CHG-003](CHANGES.md#change-id-chg-003). The Super Admin-only invalidation action requires an audited reason. The application records release by test revision and applies the approved continuation policy independently of new-start entitlement checks.

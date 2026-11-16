@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMIZH Academy – Role navigation mockups</title>
+<style>
+:root{--canvas:#f7fafa;--surface:#fff;--ink:#102a2a;--muted:#486260;--brand:#08665f;--strong:#064c47;--soft:#e5f4f1;--line:#ccdcd9;--focus:#075c9a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+[lang=ta]{font-family:"Noto Sans Tamil","Nirmala UI",Latha,sans-serif;line-height:1.7}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{max-width:1152px;margin:auto;padding:16px 32px}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+a,button{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;border-radius:8px;color:var(--strong);font:inherit;text-decoration:none}
+a:hover,button:hover,a[aria-current=page]{background:var(--soft)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.layout{display:grid;grid-template-columns:216px minmax(0,1fr);gap:24px;margin:24px 0}
+aside,.card{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+aside nav{flex-direction:column}
+h1,h2,p{margin:0 0 8px;overflow-wrap:anywhere}
+h1{font-size:32px;line-height:1.25} h2{font-size:20px}
+p{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.badge{display:inline-block;border-radius:8px;background:var(--soft);padding:4px 8px;margin-bottom:8px;color:var(--strong)}
+.action{background:var(--brand);color:white;border:0;cursor:pointer}.action:hover{background:var(--strong)}
+.sample{margin-top:16px}.table-wrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse}caption{text-align:left;font-weight:600}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}label{display:block;font-weight:600;margin-bottom:6px}input{width:100%;min-height:44px;font:inherit;border:1px solid #657c79;border-radius:8px;padding:8px 12px;margin-bottom:8px}.motto{font-size:14px;margin:4px 0 0}.notice{font-size:14px;margin-top:16px}
+@media(max-width:900px){.wrap{padding-inline:24px}.layout{grid-template-columns:176px minmax(0,1fr)}}
+@media(max-width:650px){.wrap{padding-inline:16px}.layout{grid-template-columns:1fr;gap:16px;margin-top:16px}aside nav{flex-direction:row} .cards{grid-template-columns:1fr} h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div><strong>AMIZH Academy</strong><p class="motto">IMMERSE. EVOLVE. EXCEL.<br><span lang="ta">கல்வியில் அமிழ். மேம்படு. மிளிர்.</span></p></div><nav aria-label="Mockup role">
+<a href="#student">Student</a><a href="#teacher">Teacher</a><a href="#admin">Super Admin</a>
+</nav></div></header>
+<main class="wrap">
+<p class="notice">Sprint 00 navigation concept · Sample TNPSC Group IV data</p>
+<div class="layout">
+<aside><nav id="sections" aria-label="Portal sections"></nav></aside>
+<section id="content" aria-labelledby="title">
+<h1 id="title"></h1><p id="description"></p>
+<div class="cards"><article class="card"><span class="badge" id="status"></span><h2 lang="ta" id="topic"></h2><p id="detail"></p></article>
+<article class="card"><h2 id="secondary"></h2><p id="secondary-detail"></p></article></div>
+<div class="cards sample">
+<article class="card"><div class="table-wrap"><table><caption>Sample test schedule</caption><thead><tr><th scope="col">Test</th><th scope="col">Status</th></tr></thead><tbody><tr><td lang="ta">பொது தமிழ்</td><td><span class="badge">Scheduled</span></td></tr><tr><td lang="ta">இந்திய வரலாறு</td><td>Draft</td></tr></tbody></table></div></article>
+<article class="card"><h2>Sample filter</h2><form id="sample-form"><label for="sample-search">Search by topic</label><input id="sample-search" required aria-describedby="filter-note" placeholder="பொது தமிழ்"><button class="action">Preview filter</button><p id="filter-note" role="status">Local design preview. No data is sent.</p></form></article>
+</div>
+</section></div></main>
+<script>
+const portals = {
+  student: {title:"Student home", intro:"TNPSC Group IV Test Series", nav:["Home","Test Series","My Tests","Study Materials","Performance","Courses","Profile"], status:"Available", tamil:"பொது தமிழ்", detail:"Chapter test · 25 questions · 30 minutes", secondary:"Recent results", note:"Your released results will appear here."},
+  teacher: {title:"Teacher dashboard", intro:"TNPSC Group IV · Assigned content", nav:["Dashboard","Questions","Import Questions","Tests","Test Series","Materials","Students","Analytics","AI Tools"], status:"Needs review", tamil:"இந்திய வரலாறு", detail:"12 draft questions ready for review", secondary:"Upcoming tests", note:"No assigned tests are scheduled."},
+  admin: {title:"Admin dashboard", intro:"TNPSC Group IV · Platform overview", nav:["Dashboard","Users","Syllabus","Question Bank","Imports","Tests","Test Series","Materials","Products","Payments","Enrollments","Analytics","Audit Logs","Settings"], status:"Draft", tamil:"பொது அறிவு", detail:"One full mock test awaiting publication", secondary:"Payment activity", note:"No payment exceptions to review."}
+};
+function render(){
+  const role = location.hash.slice(1).split("/")[0];
+  const key = Object.hasOwn(portals, role) ? role : "student";
+  const portal = portals[key];
+  const selection = location.hash.slice(1).split("/")[1];
+  const slug = label => label.toLowerCase().replaceAll(" ", "-");
+  const selected = portal.nav.find(label => slug(label) === selection) || portal.nav[0];
+  const landing = selected === portal.nav[0];
+  document.querySelectorAll("header a").forEach(a => a.getAttribute("href") === "#"+key ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  document.getElementById("sections").replaceChildren(...portal.nav.map(label => {
+    const a = document.createElement("a");
+    a.textContent = label;
+    a.href = "#"+key+"/"+slug(label);
+    if(label === selected) a.setAttribute("aria-current","page");
+    return a;
+  }));
+  const data = {title:landing ? portal.title : selected, description:portal.intro,status:portal.status,topic:portal.tamil,detail:portal.detail,secondary:portal.secondary,"secondary-detail":portal.note};
+  if (!landing) {
+    data.status = "Navigation preview";
+    data.detail = selected === "Courses" ? "Coming Soon" : "Page content is planned for its feature sprint.";
+    data.secondary = "Sample content";
+    data["secondary-detail"] = "Read-only design mockup.";
+  }
+  Object.entries(data).forEach(([id,value])=>document.getElementById(id).textContent=value);
+}
+document.getElementById("sample-form").addEventListener("submit", event => {
+  event.preventDefault();
+  document.getElementById("filter-note").textContent = "Filter preview applied.";
+});
+addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
